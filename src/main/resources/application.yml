@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: stockmarket
+
+  datasource:
+    # Pobiera zmienne z docker-compose, a jeśli ich nie ma, używa domyślnego localhost
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/stockmarket}
+    username: ${SPRING_DATASOURCE_USERNAME:user}
+    password: ${SPRING_DATASOURCE_PASSWORD:password}
+
+  jpa:
+    # Automatyczne tworzenie/aktualizowanie tabel na podstawie naszych encji
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+    show-sql: false # Zmień na true, jeśli chcesz widzieć zapytania SQL w konsoli
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+# Konfiguracja serwera
+server:
+  error:
+    # Ukrywamy gigantyczne stack trace'y w odpowiedziach HTTP przy błędach
+    include-stacktrace: never
