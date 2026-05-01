@@ -1,7 +1,6 @@
 version: '3.8'
 
 services:
-  # Relacyjna baza danych zapewniająca spójność transakcji (Shared State)
   db:
     image: postgres:15-alpine
     environment:
@@ -16,7 +15,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # Instancja 1
   app1:
     build: .
     environment:
@@ -28,7 +26,6 @@ services:
       db:
         condition: service_healthy
 
-  # Instancja 2 (zapewnia High Availability)
   app2:
     build: .
     environment:
@@ -40,7 +37,6 @@ services:
       db:
         condition: service_healthy
 
-  # Load Balancer wystawiający port określony przez zmienną środowiskową APP_PORT
   lb:
     image: nginx:alpine
     volumes:

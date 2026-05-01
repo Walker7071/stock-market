@@ -15,7 +15,6 @@ public class StockMarketController {
 
     private final StockMarketService service;
 
-    // 1. Symulacja kupna lub sprzedaży pojedynczej akcji [cite: 12, 14]
     @PostMapping("/wallets/{wallet_id}/stocks/{stock_name}")
     public ResponseEntity<Void> trade(
             @PathVariable("wallet_id") String walletId,
@@ -23,11 +22,9 @@ public class StockMarketController {
             @RequestBody TradeRequest request) {
 
         service.trade(walletId, stockName, request.type());
-        // Udana operacja zwraca 200 OK [cite: 18]
         return ResponseEntity.ok().build();
     }
 
-    // 2. Zwraca obecny stan konkretnego portfela [cite: 20, 22]
     @GetMapping("/wallets/{wallet_id}")
     public WalletResponse getWallet(@PathVariable("wallet_id") String walletId) {
         List<StockDto> stocks = service.getWalletStocks(walletId).stream()
@@ -36,7 +33,6 @@ public class StockMarketController {
         return new WalletResponse(walletId, stocks);
     }
 
-    // 3. Zwraca pojedynczą liczbę ilości określonej akcji w portfelu [cite: 23, 24, 25]
     @GetMapping("/wallets/{wallet_id}/stocks/{stock_name}")
     public int getWalletStockQuantity(
             @PathVariable("wallet_id") String walletId,
@@ -44,7 +40,6 @@ public class StockMarketController {
         return service.getSingleWalletStockQuantity(walletId, stockName);
     }
 
-    // 4. Zwraca aktualny stan banku [cite: 26, 29]
     @GetMapping("/stocks")
     public BankStateDto getBankStocks() {
         List<StockDto> stocks = service.getBankStocks().stream()
@@ -53,18 +48,15 @@ public class StockMarketController {
         return new BankStateDto(stocks);
     }
 
-    // 5. Ustawia stan banku [cite: 30, 36]
     @PostMapping("/stocks")
     public ResponseEntity<Void> setBankStocks(@RequestBody BankStateDto request) {
         List<BankStock> newStocks = request.stocks().stream()
                 .map(dto -> new BankStock(dto.name(), dto.quantity()))
                 .toList();
         service.setBankState(newStocks);
-        // Udana operacja zwraca 200 OK [cite: 37]
         return ResponseEntity.ok().build();
     }
 
-    // 6. Zwraca cały log audytowy w kolejności wystąpienia [cite: 38, 41]
     @GetMapping("/log")
     public LogResponse getLog() {
         List<LogEntryDto> logs = service.getAuditLog().stream()
@@ -73,10 +65,8 @@ public class StockMarketController {
         return new LogResponse(logs);
     }
 
-    // 7. Zabija instancję obsługującą to żądanie [cite: 44, 45]
     @PostMapping("/chaos")
     public void chaos() {
-        // Natychmiastowo ubija maszynę wirtualną Javy kodem błędu
         System.exit(1);
     }
 }

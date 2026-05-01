@@ -9,6 +9,5 @@ import java.util.List;
 @Repository
 public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
 
-    // Pobiera wszystkie logi posortowane rosnąco po czasie (od najstarszego)
     List<AuditLog> findAllByOrderByTimestampAsc();
 }

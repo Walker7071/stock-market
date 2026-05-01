@@ -13,12 +13,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class BankStock {
     @Id
-    private String name; // Nazwa akcji jest unikalnym kluczem
+    private String name;
 
     private int quantity;
 
     @Version
-    private Long version; // Kluczowe do obsługi współbieżności w wielu instancjach!
+    private Long version;
 
     public BankStock(String name, int quantity) {
         this.name = name;

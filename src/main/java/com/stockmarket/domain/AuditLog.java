@@ -17,11 +17,10 @@ public class AuditLog {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String type; // "sell" lub "buy"
+    private String type;
     private String walletId;
     private String stockName;
 
-    // Ważne do sortowania w kolejności wystąpienia
     private long timestamp;
 
     public AuditLog(String type, String walletId, String stockName) {

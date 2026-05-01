@@ -1,4 +1,3 @@
-# Skompilowane pliki Mavena
 target/
 pom.xml.tag
 pom.xml.releaseBackup
@@ -10,20 +9,16 @@ buildNumber.properties
 .mvn/timing.properties
 .mvn/wrapper/maven-wrapper.jar
 
-# Ustawienia IntelliJ IDEA
 .idea/
 *.iml
 *.iws
 
-# Ustawienia Eclipse / VS Code
 .settings/
 .project
 .classpath
 .vscode/
 
-# Pliki systemowe
 .DS_Store
 Thumbs.db
 
-# Logi
 *.log

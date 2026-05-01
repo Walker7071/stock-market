@@ -33,23 +33,19 @@ class StockMarketServiceTest {
 
     @Test
     void shouldSuccessfullyBuyStockAndCreateWalletIfMissing() {
-        // Given (Przygotowanie danych)
         String walletId = "wallet123";
         String stockName = "AAPL";
 
         BankStock bankStock = new BankStock(stockName, 10);
         when(bankStockRepository.findById(stockName)).thenReturn(Optional.of(bankStock));
-        when(walletRepository.existsById(walletId)).thenReturn(false); // Symulujemy, że portfela nie ma [cite: 19]
+        when(walletRepository.existsById(walletId)).thenReturn(false);
         when(walletStockRepository.findByWalletIdAndStockName(walletId, stockName))
                 .thenReturn(Optional.empty());
 
-        // When (Wywołanie logiki)
         stockMarketService.trade(walletId, stockName, TradeType.BUY);
 
-        // Then (Weryfikacja założeń)
-        assertEquals(9, bankStock.getQuantity()); // Bank powinien stracić 1 akcję [cite: 20]
+        assertEquals(9, bankStock.getQuantity());
 
-        // Weryfikacja, czy zapisano nowy portfel, zaktualizowano akcje i dodano log [cite: 19, 42]
         verify(walletRepository, times(1)).save(any(Wallet.class));
         verify(walletStockRepository, times(1)).save(any(WalletStock.class));
         verify(auditLogRepository, times(1)).save(any(AuditLog.class));
@@ -57,37 +53,30 @@ class StockMarketServiceTest {
 
     @Test
     void shouldThrowExceptionWhenBuyingNonExistentStock() {
-        // Given
         String walletId = "wallet123";
         String stockName = "UNKNOWN_STOCK";
 
         when(bankStockRepository.findById(stockName)).thenReturn(Optional.empty());
 
-        // When & Then
-        // Jeśli akcja nie istnieje w banku, operacja powinna wyrzucić ResourceNotFoundException (mapowane na 404) [cite: 15]
         assertThrows(ResourceNotFoundException.class, () ->
                 stockMarketService.trade(walletId, stockName, TradeType.BUY)
         );
 
-        // Upewniamy się, że nic nie zapisano do bazy (ani portfela, ani logów)
         verify(walletRepository, never()).save(any());
         verify(auditLogRepository, never()).save(any());
     }
 
     @Test
     void shouldThrowExceptionWhenBuyingButBankIsEmpty() {
-        // Given
         String walletId = "wallet123";
         String stockName = "AAPL";
 
-        BankStock emptyBankStock = new BankStock(stockName, 0); // Bank ma 0 akcji
+        BankStock emptyBankStock = new BankStock(stockName, 0);
         when(bankStockRepository.findById(stockName)).thenReturn(Optional.of(emptyBankStock));
         when(walletRepository.existsById(walletId)).thenReturn(true);
         when(walletStockRepository.findByWalletIdAndStockName(walletId, stockName))
                 .thenReturn(Optional.of(new WalletStock(walletId, stockName, 0)));
 
-        // When & Then
-        // Jeśli brakuje akcji w banku, kupno kończy się błędem InvalidTradeException (mapowane na 400) 
         InvalidTradeException exception = assertThrows(InvalidTradeException.class, () ->
                 stockMarketService.trade(walletId, stockName, TradeType.BUY)
         );
@@ -97,7 +86,6 @@ class StockMarketServiceTest {
 
     @Test
     void shouldThrowExceptionWhenSellingButWalletIsEmpty() {
-        // Given
         String walletId = "wallet123";
         String stockName = "AAPL";
 
@@ -105,13 +93,10 @@ class StockMarketServiceTest {
         when(bankStockRepository.findById(stockName)).thenReturn(Optional.of(bankStock));
         when(walletRepository.existsById(walletId)).thenReturn(true);
 
-        // Portfel ma 0 akcji tego typu
         WalletStock emptyWalletStock = new WalletStock(walletId, stockName, 0);
         when(walletStockRepository.findByWalletIdAndStockName(walletId, stockName))
                 .thenReturn(Optional.of(emptyWalletStock));
 
-        // When & Then
-        // Jeśli brakuje akcji w portfelu, sprzedaż kończy się błędem InvalidTradeException (mapowane na 400) [cite: 17]
         InvalidTradeException exception = assertThrows(InvalidTradeException.class, () ->
                 stockMarketService.trade(walletId, stockName, TradeType.SELL)
         );
