@@ -25,7 +25,7 @@ chmod +x start.sh
 ./start.sh 8080
 ```
 
-Once initialized, the API will be available at `http://localhost:8080`.
+Once initialized, the API will be available at `http://localhost:PORT`.
 
 ## 📡 API Endpoints
 
