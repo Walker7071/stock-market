@@ -1,6 +1,6 @@
 # Stock Market Simulation Service
 
-[![CI](https://github.com/Walker7071/Stockmarket/actions/workflows/ci.yml/badge.svg)](https://github.com/Walker7071/Stockmarket/actions/workflows/ci.yml)
+[![CI](https://github.com/Walker7071/stock-market/actions/workflows/ci.yml/badge.svg)](https://github.com/Walker7071/stock-market/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3.2-brightgreen)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue)
