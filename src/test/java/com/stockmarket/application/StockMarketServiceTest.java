@@ -10,6 +10,9 @@ import com.stockmarket.application.exceptions.ResourceNotFoundException;
 import com.stockmarket.domain.*;
 import com.stockmarket.infrastructure.*;
 
+import org.mockito.InOrder;
+
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -102,5 +105,51 @@ class StockMarketServiceTest {
         );
         assertEquals("Not enough stocks in the wallet", exception.getMessage());
         verify(auditLogRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldSuccessfullySellStockAndReturnItToTheBank() {
+        String walletId = "wallet123";
+        String stockName = "AAPL";
+
+        BankStock bankStock = new BankStock(stockName, 4);
+        WalletStock walletStock = new WalletStock(walletId, stockName, 2);
+        when(bankStockRepository.findById(stockName)).thenReturn(Optional.of(bankStock));
+        when(walletRepository.existsById(walletId)).thenReturn(true);
+        when(walletStockRepository.findByWalletIdAndStockName(walletId, stockName))
+                .thenReturn(Optional.of(walletStock));
+
+        stockMarketService.trade(walletId, stockName, TradeType.SELL);
+
+        assertEquals(5, bankStock.getQuantity());
+        assertEquals(1, walletStock.getQuantity());
+        verify(walletRepository, never()).save(any());
+        verify(auditLogRepository, times(1)).save(any(AuditLog.class));
+    }
+
+    @Test
+    void shouldReplaceWholeBankStateWhenSettingIt() {
+        List<BankStock> newState = List.of(new BankStock("AAPL", 10), new BankStock("TSLA", 5));
+
+        stockMarketService.setBankState(newState);
+
+        InOrder order = inOrder(bankStockRepository);
+        order.verify(bankStockRepository).deleteAll();
+        order.verify(bankStockRepository).saveAll(newState);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenReadingStocksOfUnknownWallet() {
+        when(walletRepository.existsById("ghost")).thenReturn(false);
+
+        assertThrows(ResourceNotFoundException.class, () -> stockMarketService.getWalletStocks("ghost"));
+    }
+
+    @Test
+    void shouldReturnZeroWhenWalletHasNoSuchStock() {
+        when(walletStockRepository.findByWalletIdAndStockName("wallet123", "AAPL"))
+                .thenReturn(Optional.empty());
+
+        assertEquals(0, stockMarketService.getSingleWalletStockQuantity("wallet123", "AAPL"));
     }
 }
